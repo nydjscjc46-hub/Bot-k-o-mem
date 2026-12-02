@@ -8,7 +8,7 @@ import os
 import json
 
 # ===== TOKEN BOT =====
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9016230537:AAG3UB42aA5GiCYMCWHD3CxmXRp8X8zU_Zk")
 
 # ===== DANH SÁCH KÊNH/NHÓM BẮT THAM GIA =====
 # Mỗi phần tử là một dict: name, username (không có @), link
@@ -57,7 +57,7 @@ DB_NAME = os.environ.get("DB_NAME", "bot_data.db")
 
 # ===== ADMIN =====
 # Đặt dưới dạng danh sách ID cách nhau bởi dấu phẩy: 123456,789012
-ADMIN_IDS_STR = os.environ.get("ADMIN_IDS", "123456789")
+ADMIN_IDS_STR = os.environ.get("ADMIN_IDS", "8835019299")
 ADMIN_IDS = [int(x.strip()) for x in ADMIN_IDS_STR.split(",") if x.strip().isdigit()]
 
 # ===== MINI APP (WEB APP) - LẤY IP CHỐNG ĐA NICK =====
