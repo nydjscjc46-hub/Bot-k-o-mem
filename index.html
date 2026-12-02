@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Xác Minh Thiết Bị</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ffd700, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p {
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .status {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 13px;
+            color: #aaa;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top: 3px solid #ffd700;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .warning { color: #fbbf24; }
+        .ip-info {
+            font-size: 12px;
+            color: #888;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon">🔐</div>
+        <h2>Xác Minh Thiết Bị</h2>
+        <p>Đang kiểm tra thiết bị của bạn để đảm bảo an toàn...</p>
+        <div class="status" id="status">
+            <div class="spinner"></div>
+        </div>
+        <div class="ip-info" id="ipInfo"></div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        const statusEl = document.getElementById('status');
+        const ipInfoEl = document.getElementById('ipInfo');
+
+        async function main() {
+            try {
+                // Bước 1: Lấy IP người dùng
+                statusEl.innerHTML = '<div class="spinner"></div>';
+                const ipRes = await fetch('https://api.ipify.org?format=json');
+                const ipData = await ipRes.json();
+                const ip = ipData.ip;
+                ipInfoEl.textContent = '🌐 IP: ' + ip;
+
+                // Bước 2: Gửi IP + initData về server
+                statusEl.innerHTML = '<div class="spinner"></div>';
+                const res = await fetch('/api/save_ip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        initData: tg.initData,
+                        ip: ip
+                    })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    if (data.warning) {
+                        statusEl.innerHTML = '<span class="warning">⚠️ ' + data.warning + '</span>';
+                    } else {
+                        statusEl.innerHTML = '<span class="success">✅ Xác minh thành công!</span>';
+                    }
+                    // Đóng Mini App sau 1.5s
+                    setTimeout(() => {
+                        tg.sendData(JSON.stringify({ verified: true, ip: ip }));
+                        tg.close();
+                    }, 1500);
+                } else {
+                    statusEl.innerHTML = '<span class="error">❌ ' + (data.error || 'Lỗi') + '</span>';
+                }
+            } catch (e) {
+                console.error(e);
+                statusEl.innerHTML = '<span class="error">❌ Lỗi kết nối. Vui lòng thử lại.</span>';
+            }
+        }
+
+        main();
+    </script>
+</body>
+</html>
